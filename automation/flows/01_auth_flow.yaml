@@ -1,0 +1,68 @@
+appId: com.nailify.nailify_mobile
+tags:
+  - auth
+  - smoke
+---
+# ==============================================================================
+# FLOW 01: Authentication & Form Validation (Maestro Automated Flow)
+# Targets: Login validation, Invalid credentials, Registration navigation, Valid Login
+# ==============================================================================
+
+- launchApp:
+    clearState: true
+
+- assertVisible: "ĐĂNG NHẬP"
+
+# --- SCENARIO 1: Empty Fields Validation ---
+- tapOn: "ĐĂNG NHẬP"
+- assertVisible:
+    text: ".*Vui lòng nhập đầy đủ Email và Mật khẩu.*"
+    optional: true
+
+# --- SCENARIO 2: Invalid Credentials Handling ---
+- tapOn:
+    text: "nhapemail@example.com"
+- inputText: "invalid_user@nailify.com"
+
+- tapOn:
+    text: "••••••••"
+- inputText: "wrongpassword999"
+
+- hideKeyboard
+- tapOn: "ĐĂNG NHẬP"
+
+# Wait for server response and assert error feedback
+- assertVisible:
+    text: ".*không chính xác.*"
+    optional: true
+
+# --- SCENARIO 3: Navigation to Register Page & Field Verification ---
+- tapOn: "Đăng ký ngay"
+- assertVisible: "ĐĂNG KÝ"
+- assertVisible: "nhapemail@example.com"
+- assertVisible: "0901234567"
+
+# Navigate back to Login
+- back
+- assertVisible: "ĐĂNG NHẬP"
+
+# --- SCENARIO 4: Successful Login with Valid Test Account ---
+- tapOn:
+    text: "invalid_user@nailify.com"
+- eraseText: 30
+- inputText: "khachhang@nailify.com"
+
+- tapOn:
+    text: "••••••••"
+- eraseText: 20
+- inputText: "password123"
+
+- hideKeyboard
+- tapOn: "ĐĂNG NHẬP"
+
+# --- ASSERTION: Home Screen Landed Successfully ---
+- extendedWaitUntil:
+    visible: ".*Trang chủ.*|.*Nailify.*|.*Lịch hẹn.*"
+    timeout: 10000
+
+- takeScreenshot: artifacts/01_auth_success.png

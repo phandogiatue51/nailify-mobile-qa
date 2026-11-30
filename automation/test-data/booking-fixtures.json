@@ -1,0 +1,16 @@
+{
+  "targetBranch": {
+    "name": "Nailify Premium - Quận 1",
+    "address": "123 Nguyễn Trãi, Phường Bến Thành, Quận 1, TP.HCM"
+  },
+  "targetService": {
+    "name": "Làm móng Gel",
+    "shape": "Ballerina"
+  },
+  "targetStylist": {
+    "name": "Anyone",
+    "fallback": "Amanda"
+  },
+  "targetTimeSlot": "14:30",
+  "voucherCode": "GIAM20"
+}

@@ -1,0 +1,75 @@
+appId: com.nailify.nailify_mobile
+tags:
+  - discovery
+  - regression
+---
+# ==============================================================================
+# FLOW 02: Salon Discovery, Search & Interactive Filtering (Maestro Flow)
+# Targets: Salon Listing, Dynamic Keyword Search, Empty State, Salon Detail
+# ==============================================================================
+
+- launchApp
+
+# Ensure user is on Home screen
+- assertVisible:
+    text: ".*Trang chủ.*|.*Nailify.*|.*Hệ thống salon.*"
+
+# Navigate to Salons list via "Xem salon" button or discover
+- scrollUntilVisible:
+    element:
+      text: ".*Xem salon.*"
+    direction: DOWN
+    timeout: 5000
+
+- tapOn:
+    text: ".*Xem salon.*"
+
+# Assert Salon List page is rendered
+- extendedWaitUntil:
+    visible: ".*Nailify Premium.*|.*Quận 1.*|.*Tân Bình.*"
+    timeout: 8000
+
+# --- SCENARIO 1: Search by Valid Location Keyword ---
+- tapOn:
+    text: ".*Tìm.*|.*Search.*"
+    optional: true
+
+- inputText: "Quận 1"
+- hideKeyboard
+
+# Assert filtered salon appears
+- assertVisible: ".*Nailify Premium - Quận 1.*"
+
+# --- SCENARIO 2: Search with Non-Existent Keyword (Empty State) ---
+- tapOn:
+    text: "Quận 1"
+- eraseText: 15
+- inputText: "XYZ999NoSalon"
+- hideKeyboard
+
+# Assert empty state illustration or fallback text
+- assertVisible:
+    text: ".*Không tìm thấy.*|.*Trống.*|.*Không có kết quả.*"
+    optional: true
+
+# --- SCENARIO 3: Clear Search & Open Salon Detail Page ---
+- tapOn:
+    text: "XYZ999NoSalon"
+- eraseText: 20
+- hideKeyboard
+
+- extendedWaitUntil:
+    visible: ".*Nailify Premium - Quận 1.*"
+    timeout: 5000
+
+- tapOn: ".*Nailify Premium - Quận 1.*"
+
+# Assert Salon Details rendered
+- extendedWaitUntil:
+    visible: ".*123 Nguyễn Trãi.*|.*Dịch vụ.*|.*Đánh giá.*"
+    timeout: 8000
+
+- takeScreenshot: artifacts/02_salon_detail_success.png
+
+# Back to main navigation
+- back

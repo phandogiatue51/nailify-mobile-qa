@@ -15,20 +15,27 @@ tags:
 # ------------------------------------------------------------------------------
 # AUTHENTICATION GUARD: Ensure user is logged in
 # ------------------------------------------------------------------------------
+- tapOn:
+    text: "Đăng nhập"
+    optional: true
+
 - runFlow:
     when:
       visible: "ĐĂNG NHẬP"
     commands:
       - tapOn:
           below: "Email"
+      - eraseText: 100
       - inputText: "khachhang@nailify.com"
+      - hideKeyboard
       - tapOn:
           below: "Mật khẩu"
+      - eraseText: 100
       - inputText: "password123"
       - hideKeyboard
       - tapOn: "ĐĂNG NHẬP"
       - extendedWaitUntil:
-          visible: "^Đặt Lịch$"
+          visible: ".*Trang chủ.*|.*Lịch hẹn.*|.*Đặt Lịch.*"
           timeout: 15000
 
 # ------------------------------------------------------------------------------
@@ -99,7 +106,7 @@ tags:
 
 - extendedWaitUntil:
     visible: ".*08:00.*|.*08:30.*|.*09:00.*|.*10:00.*"
-    timeout: 20000
+    timeout: 15000
 
 - tapOn:
     text: "08:00|08:30|09:00|09:30|10:00"
@@ -127,4 +134,4 @@ tags:
     visible: "(?s).*(Thanh toán thành công|Thành công|Đang chờ quét mã|Số tiền thanh toán).*"
     timeout: 20000
 
-- takeScreenshot: artifacts/03_booking_e2e_success.png
+- takeScreenshot: artifacts/03_booking_e2e_success

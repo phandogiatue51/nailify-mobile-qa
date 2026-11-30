@@ -420,8 +420,9 @@ class _NailBookingPageState extends State<NailBookingPage> {
           _formatBookingDate(_selectedDate!),
           bookingItems: bookingItems,
         ),
+        maxRetries: 1,
         shouldRetry: RetryHelper.defaultShouldRetry,
-      );
+      ).timeout(const Duration(seconds: 4));
       if (!mounted) return;
       final filtered = _apiService.filterSlotsByOperatingHours(
         slots: data,
@@ -478,8 +479,9 @@ class _NailBookingPageState extends State<NailBookingPage> {
           bookingDate: _formatBookingDate(_selectedDate!),
           bookingItems: bookingItems,
         ),
+        maxRetries: 1,
         shouldRetry: RetryHelper.defaultShouldRetry,
-      );
+      ).timeout(const Duration(seconds: 4));
 
       if (!mounted) return;
       final filtered = _apiService.filterSlotsByOperatingHours(
@@ -1816,80 +1818,86 @@ class _NailBookingPageState extends State<NailBookingPage> {
     final balance = _walletAvailableBalance;
     final hasBalance = balance != null && balance > 0;
 
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: Color(0xFFFFF0F5),
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.account_balance_wallet_rounded,
-            size: 20,
-            color: Color(0xFFE02B6D),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Dùng số dư Ví Nailify',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primaryDark,
-                ),
-              ),
-              const SizedBox(height: 3),
-              if (_isLoadingWallet)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: const SizedBox(
-                    height: 4,
-                    width: 60,
-                    child: LinearProgressIndicator(
-                      backgroundColor: Color(0xFFFCE4EC),
-                      valueColor: AlwaysStoppedAnimation(Color(0xFFE02B6D)),
-                    ),
-                  ),
-                )
-              else
-                Text(
-                  hasBalance
-                      ? 'Số dư: ${PriceFormatter.format(balance.round())}'
-                      : 'Số dư trống',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: hasBalance
-                        ? Colors.grey.shade700
-                        : Colors.grey.shade400,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SizedBox(
-          height: 30,
-          child: FittedBox(
-            fit: BoxFit.contain,
-            child: Switch(
-              value: _useWalletBalance,
-              onChanged: hasBalance && !_isLoadingWallet
-                  ? (val) => setState(() => _useWalletBalance = val)
-                  : null,
-              activeThumbColor: Colors.white,
-              activeTrackColor: const Color(0xFFE02B6D),
-              inactiveThumbColor: Colors.white,
-              inactiveTrackColor: const Color(0xFFF0E6EA),
-              trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: hasBalance && !_isLoadingWallet
+          ? () => setState(() => _useWalletBalance = !_useWalletBalance)
+          : null,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF0F5),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.account_balance_wallet_rounded,
+              size: 20,
+              color: Color(0xFFE02B6D),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Dùng số dư Ví Nailify',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                if (_isLoadingWallet)
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: const SizedBox(
+                      height: 4,
+                      width: 60,
+                      child: LinearProgressIndicator(
+                        backgroundColor: Color(0xFFFCE4EC),
+                        valueColor: AlwaysStoppedAnimation(Color(0xFFE02B6D)),
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    hasBalance
+                        ? 'Số dư: ${PriceFormatter.format(balance.round())}'
+                        : 'Số dư trống',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: hasBalance
+                          ? Colors.grey.shade700
+                          : Colors.grey.shade400,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 30,
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: Switch(
+                value: _useWalletBalance,
+                onChanged: hasBalance && !_isLoadingWallet
+                    ? (val) => setState(() => _useWalletBalance = val)
+                    : null,
+                activeThumbColor: Colors.white,
+                activeTrackColor: const Color(0xFFE02B6D),
+                inactiveThumbColor: Colors.white,
+                inactiveTrackColor: const Color(0xFFF0E6EA),
+                trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,75 +1,70 @@
 appId: com.nailify.nailify_mobile
 tags:
   - discovery
+  - search
   - regression
 ---
 # ==============================================================================
-# FLOW 02: Salon Discovery, Search & Interactive Filtering (Maestro Flow)
-# Targets: Salon Listing, Dynamic Keyword Search, Empty State, Salon Detail
+# FLOW 02: Nail Design Discovery, Name Search & Detail (Maestro Flow)
+# Targets: Nail Catalog, Keyword Search by Name, Empty State, Nail Detail Screen
 # ==============================================================================
 
-- launchApp
-
-# Ensure user is on Home screen
-- assertVisible:
-    text: ".*Trang chủ.*|.*Nailify.*|.*Hệ thống salon.*"
-
-# Navigate to Salons list via "Xem salon" button or discover
-- scrollUntilVisible:
-    element:
-      text: ".*Xem salon.*"
-    direction: DOWN
-    timeout: 5000
+- launchApp:
+    stopApp: false
 
 - tapOn:
-    text: ".*Xem salon.*"
-
-# Assert Salon List page is rendered
-- extendedWaitUntil:
-    visible: ".*Nailify Premium.*|.*Quận 1.*|.*Tân Bình.*"
-    timeout: 8000
-
-# --- SCENARIO 1: Search by Valid Location Keyword ---
-- tapOn:
-    text: ".*Tìm.*|.*Search.*"
+    text: "Trang chủ"
     optional: true
 
-- inputText: "Quận 1"
-- hideKeyboard
+# 1. Assert user lands on Home screen
+- assertVisible: "Bộ Sưu Tập Móng"
 
-# Assert filtered salon appears
-- assertVisible: ".*Nailify Premium - Quận 1.*"
+# 2. Tap "Khám phá" to open Nail Catalog
+- tapOn: "^Khám phá$"
+
+# 3. Assert Nail List Catalog screen is loaded
+- assertVisible: "Thiết kế móng"
+
+# --- SCENARIO 1: Search by Valid Nail Design Name ---
+- tapOn:
+    below: "Thiết kế móng"
+
+- inputText: "Pháo hoa"
+
+# Assert filtered nail design card appears
+- assertVisible: "(?s).*Pháo hoa 3 màu.*"
 
 # --- SCENARIO 2: Search with Non-Existent Keyword (Empty State) ---
 - tapOn:
-    text: "Quận 1"
-- eraseText: 15
-- inputText: "XYZ999NoSalon"
-- hideKeyboard
-
-# Assert empty state illustration or fallback text
-- assertVisible:
-    text: ".*Không tìm thấy.*|.*Trống.*|.*Không có kết quả.*"
+    text: "Xoá lọc"
     optional: true
 
-# --- SCENARIO 3: Clear Search & Open Salon Detail Page ---
 - tapOn:
-    text: "XYZ999NoSalon"
+    below: "Thiết kế móng"
+
 - eraseText: 20
-- hideKeyboard
+- inputText: "XYZ999NoNail"
 
-- extendedWaitUntil:
-    visible: ".*Nailify Premium - Quận 1.*"
-    timeout: 5000
+# Dismiss keyboard with Done button so empty state is in view
+- tapOn:
+    text: "Done"
+    optional: true
 
-- tapOn: ".*Nailify Premium - Quận 1.*"
+# Assert empty state message
+- assertVisible: "Không tìm thấy mẫu móng nào"
 
-# Assert Salon Details rendered
-- extendedWaitUntil:
-    visible: ".*123 Nguyễn Trãi.*|.*Dịch vụ.*|.*Đánh giá.*"
-    timeout: 8000
+# --- SCENARIO 3: Clear Search & Open Nail Detail Page ---
+- tapOn: "Xoá lọc"
 
-- takeScreenshot: artifacts/02_salon_detail_success.png
+# Assert catalog designs reload and tap on "Pháo hoa 3 màu"
+- assertVisible: "(?s).*Pháo hoa 3 màu.*"
 
-# Back to main navigation
+- tapOn: "(?s).*Pháo hoa 3 màu.*"
+
+# Assert Nail Details screen is rendered with variants and booking CTA
+- assertVisible: "Đặt ngay"
+
+- takeScreenshot: artifacts/02_nail_detail_success.png
+
+# Navigate back to Nail List / Home
 - back

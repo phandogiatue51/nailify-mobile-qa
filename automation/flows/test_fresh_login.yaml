@@ -1,0 +1,26 @@
+appId: com.nailify.nailify_mobile
+---
+- launchApp:
+    stopApp: false
+
+- tapOn: "Đăng nhập"
+
+- tapOn:
+    below: "Email"
+
+- inputText: "khachhang@nailify.com"
+
+- tapOn:
+    below: "Mật khẩu"
+
+- inputText: "password123"
+
+- hideKeyboard
+
+- tapOn: "ĐĂNG NHẬP"
+
+- extendedWaitUntil:
+    visible: "^Đặt Lịch$"
+    timeout: 15000
+
+- takeScreenshot: artifacts/login_verified.png

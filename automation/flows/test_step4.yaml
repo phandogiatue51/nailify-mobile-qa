@@ -1,0 +1,17 @@
+appId: com.nailify.nailify_mobile
+---
+- launchApp:
+    stopApp: false
+
+# Tap slot if on step 3
+- tapOn:
+    text: "08:00|08:15|08:30|09:00|09:30"
+    index: 0
+    optional: true
+
+# Tap Tiep tuc
+- tapOn:
+    text: "Tiếp tục"
+    optional: true
+
+- takeScreenshot: debug_step4_reached.png

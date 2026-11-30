@@ -1,0 +1,10 @@
+appId: com.nailify.nailify_mobile
+---
+- launchApp:
+    stopApp: false
+
+- tapOn: "ĐĂNG NHẬP"
+
+- extendedWaitUntil:
+    visible: ".*Đặt Lịch.*|.*Trang chủ.*"
+    timeout: 15000

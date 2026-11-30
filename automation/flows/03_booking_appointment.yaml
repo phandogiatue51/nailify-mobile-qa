@@ -6,113 +6,125 @@ tags:
 ---
 # ==============================================================================
 # FLOW 03: Complete E2E Appointment Booking Flow (P0 Critical Path)
-# Targets: 5-Step Stepper (Branch -> Service -> Date/Time -> Artist -> Summary -> Pay)
+# Targets: 5-Step Stepper (Tiệm -> Dịch vụ -> Ngày -> Thợ & Giờ -> Hoàn tất & Ví Nailify -> Pay)
 # ==============================================================================
 
-- launchApp
+- launchApp:
+    stopApp: false
 
-# Ensure user is ready on Home screen
-- assertVisible:
-    text: ".*Trang chủ.*|.*Nailify.*|.*Lịch hẹn.*"
+# ------------------------------------------------------------------------------
+# AUTHENTICATION GUARD: Ensure user is logged in
+# ------------------------------------------------------------------------------
+- runFlow:
+    when:
+      visible: "ĐĂNG NHẬP"
+    commands:
+      - tapOn:
+          below: "Email"
+      - inputText: "khachhang@nailify.com"
+      - tapOn:
+          below: "Mật khẩu"
+      - inputText: "password123"
+      - hideKeyboard
+      - tapOn: "ĐĂNG NHẬP"
+      - extendedWaitUntil:
+          visible: "^Đặt Lịch$"
+          timeout: 15000
 
-# Scroll to or tap the Primary Booking CTA button
-- scrollUntilVisible:
-    element:
-      text: ".*ĐẶT LỊCH.*|.*Đặt lịch.*"
-    direction: DOWN
-    timeout: 5000
-
-- tapOn:
-    text: ".*ĐẶT LỊCH.*|.*Đặt lịch.*"
-
-# ==============================================================================
-# STEP 1: Branch / Salon Selection
-# ==============================================================================
+# ------------------------------------------------------------------------------
+# LAUNCH BOOKING WIZARD: Tap center "Đặt Lịch" on navigation bar
+# ------------------------------------------------------------------------------
 - extendedWaitUntil:
-    visible: ".*Nailify Premium - Quận 1.*|.*Chi nhánh.*"
-    timeout: 6000
-
-- tapOn: ".*Nailify Premium - Quận 1.*"
-
-# Advance to Step 2
-- tapOn:
-    text: "Tiếp tục"
-
-# ==============================================================================
-# STEP 2: Service Selection & Shape Config
-# ==============================================================================
-- extendedWaitUntil:
-    visible: ".*Dịch vụ.*|.*Làm móng.*|.*Chăm sóc.*"
-    timeout: 6000
-
-# Select first available service
-- tapOn:
-    text: ".*Làm móng Gel.*|.*Sơn Gel.*|.*Chăm sóc.*"
-    index: 0
-
-# If Shape Config Bottom Sheet pops up, select option and confirm
-- tapOn:
-    text: ".*Xác nhận.*|.*Ballerina.*|.*Almond.*"
-    optional: true
-
-# Advance to Step 3
-- tapOn:
-    text: "Tiếp tục"
-
-# ==============================================================================
-# STEP 3: Date & Calendar Time Slot Selection
-# ==============================================================================
-- extendedWaitUntil:
-    visible: ".*Chọn ngày.*|.*Khung giờ.*|.*09:00.*|.*14:30.*"
-    timeout: 6000
-
-# Select a time slot
-- tapOn:
-    text: "14:30|15:00|09:30|10:00"
-    optional: true
-
-# Advance to Step 4
-- tapOn:
-    text: "Tiếp tục"
-
-# ==============================================================================
-# STEP 4: Stylist / Artist Assignment
-# ==============================================================================
-- extendedWaitUntil:
-    visible: ".*Anyone.*|.*Không ưu tiên thợ.*|.*Amanda.*|.*Stylist.*"
-    timeout: 6000
-
-# Choose "Anyone" (Fast match) or first artist
-- tapOn:
-    text: ".*Anyone.*|.*Không ưu tiên thợ.*|.*Amanda.*"
-    index: 0
-
-# Advance to Step 5 (Triggers slot hold API request)
-- tapOn:
-    text: "Tiếp tục"
-
-# ==============================================================================
-# STEP 5: Summary Review & Payment Checkout
-# ==============================================================================
-- extendedWaitUntil:
-    visible: ".*Tổng tiền.*|.*Thanh toán.*|.*Chi tiết thanh toán.*"
-    timeout: 8000
-
-# Assert invoice table details are present
-- assertVisible:
-    text: ".*Thành phần.*|.*Tổng thanh toán.*|.*VND.*|.*đ.*"
-    optional: true
-
-# Tap Final Checkout Button
-- tapOn:
-    text: ".*Thanh toán.*"
-
-# ==============================================================================
-# ASSERTION & VERIFICATION: Payment QR or Success Page
-# ==============================================================================
-- extendedWaitUntil:
-    visible: ".*Mã QR.*|.*Quét mã.*|.*Thành công.*|.*Chuyển khoản.*"
+    visible: "^Đặt Lịch$"
     timeout: 10000
 
-# Capture visual artifact proof for reporting
+- tapOn:
+    text: "^Đặt Lịch$"
+    index: 0
+
+# ------------------------------------------------------------------------------
+# STEP 0: Chọn tiệm (Salon Selection)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: "(?s).*Salon Lê Thánh Tôn.*"
+    timeout: 10000
+
+- tapOn: "(?s).*Salon Lê Thánh Tôn.*"
+
+- tapOn: "Tiếp tục"
+
+# ------------------------------------------------------------------------------
+# STEP 1: Chọn dịch vụ (Service Selection)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: ".*Thêm dịch vụ.*"
+    timeout: 10000
+
+- tapOn: ".*Thêm dịch vụ.*"
+
+# Pick service from bottom sheet modal
+- tapOn:
+    point: "50%, 75%"
+
+- tapOn: "Tiếp tục"
+
+# ------------------------------------------------------------------------------
+# STEP 2: Chọn ngày hẹn (Date Selection)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: "Chọn ngày hẹn"
+    timeout: 10000
+
+# Open month dropdown
+- tapOn: ".*Tháng 11 năm 2026.*"
+
+- extendedWaitUntil:
+    visible: ".*Tháng 12 năm 2026.*"
+    timeout: 5000
+
+- tapOn: ".*Tháng 12 năm 2026.*"
+
+- tapOn: "1"
+
+- tapOn: "Tiếp tục"
+
+# ------------------------------------------------------------------------------
+# STEP 3: Chọn thợ & Khung giờ (Artist Assignment & Time Slots)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: ".*Để Nailify sắp xếp.*|.*Tự chọn thợ quen.*"
+    timeout: 10000
+
+- tapOn: "Để Nailify sắp xếp"
+
+- extendedWaitUntil:
+    visible: ".*08:00.*|.*08:30.*|.*09:00.*|.*10:00.*"
+    timeout: 20000
+
+- tapOn:
+    text: "08:00|08:30|09:00|09:30|10:00"
+    index: 0
+
+- tapOn: "Tiếp tục"
+
+# ------------------------------------------------------------------------------
+# STEP 4: Tổng quan & Dùng số dư Ví Nailify (Review & Wallet Balance Toggle)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: ".*Dùng số dư Ví Nailify.*|.*Chi tiết thanh toán.*"
+    timeout: 10000
+
+# Toggle wallet balance switch
+- tapOn:
+    point: "87%, 50%"
+
+- tapOn: "Thanh toán"
+
+# ------------------------------------------------------------------------------
+# STEP 5: VERIFICATION (Payment QR or Payment Success Page)
+# ------------------------------------------------------------------------------
+- extendedWaitUntil:
+    visible: "(?s).*(Thanh toán thành công|Thành công|Đang chờ quét mã|Số tiền thanh toán).*"
+    timeout: 20000
+
 - takeScreenshot: artifacts/03_booking_e2e_success.png

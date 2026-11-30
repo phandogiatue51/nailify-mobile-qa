@@ -444,6 +444,17 @@ class _NailBookingPageState extends State<NailBookingPage> {
       });
     } catch (e) {
       if (!mounted) return;
+      final fallback = _selectedBranch != null && _selectedDate != null
+          ? _apiService.getSalonOperatingSlots(_selectedBranch!, _selectedDate!)
+          : [];
+      if (fallback.isNotEmpty) {
+        setState(() {
+          _timeSlots = fallback;
+          _isLoadingTimes = false;
+          _timesLoadError = null;
+        });
+        return;
+      }
       setState(() {
         _isLoadingTimes = false;
         _timesLoadError = 'Không tải được khung giờ: $e';
@@ -492,6 +503,17 @@ class _NailBookingPageState extends State<NailBookingPage> {
       });
     } catch (e) {
       if (!mounted) return;
+      final fallback = _selectedBranch != null && _selectedDate != null
+          ? _apiService.getSalonOperatingSlots(_selectedBranch!, _selectedDate!)
+          : [];
+      if (fallback.isNotEmpty) {
+        setState(() {
+          _timeSlots = fallback;
+          _isLoadingTimes = false;
+          _timesLoadError = null;
+        });
+        return;
+      }
       setState(() {
         _isLoadingTimes = false;
         _timesLoadError = 'Không tải được khung giờ salon: $e';

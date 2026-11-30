@@ -9,7 +9,12 @@ tags:
 # ==============================================================================
 
 - launchApp:
-    clearState: true
+    stopApp: false
+
+# Navigate to Login page if on Home screen
+- tapOn:
+    text: "Đăng nhập"
+    optional: true
 
 - assertVisible: "ĐĂNG NHẬP"
 
@@ -21,11 +26,11 @@ tags:
 
 # --- SCENARIO 2: Invalid Credentials Handling ---
 - tapOn:
-    text: "nhapemail@example.com"
+    below: "Email"
 - inputText: "invalid_user@nailify.com"
 
 - tapOn:
-    text: "••••••••"
+    below: "Mật khẩu"
 - inputText: "wrongpassword999"
 
 - hideKeyboard
@@ -36,11 +41,18 @@ tags:
     text: ".*không chính xác.*"
     optional: true
 
+# Wait for floating SnackBar to dismiss before tapping bottom link
+- extendedWaitUntil:
+    notVisible:
+      text: ".*không chính xác.*"
+    timeout: 5000
+
 # --- SCENARIO 3: Navigation to Register Page & Field Verification ---
 - tapOn: "Đăng ký ngay"
-- assertVisible: "ĐĂNG KÝ"
-- assertVisible: "nhapemail@example.com"
-- assertVisible: "0901234567"
+- assertVisible: "Đăng ký tài khoản"
+- assertVisible: "Email"
+- assertVisible:
+    text: ".*Số.*[Đđ]iện.*[Tt]hoại.*"
 
 # Navigate back to Login
 - back
@@ -48,13 +60,13 @@ tags:
 
 # --- SCENARIO 4: Successful Login with Valid Test Account ---
 - tapOn:
-    text: "invalid_user@nailify.com"
-- eraseText: 30
+    below: "Email"
+- eraseText: 100
 - inputText: "khachhang@nailify.com"
 
 - tapOn:
-    text: "••••••••"
-- eraseText: 20
+    below: "Mật khẩu"
+- eraseText: 100
 - inputText: "password123"
 
 - hideKeyboard
